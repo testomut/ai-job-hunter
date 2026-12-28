@@ -49,6 +49,11 @@ function containsKeyword(title, keyword) {
   const esc = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp("(^|[^a-z0-9])" + esc + "($|[^a-z0-9])", "i").test(title);
 }
+// Whole-word match: "api" is evidenced by "rest api", but "java" is not by "javascript" and "c" is not by "c++".
+function hasSkill(listed, wanted) {
+  const words = value => " " + value.split(/[\s\/,;()_-]+/).filter(Boolean).join(" ") + " ";
+  return listed.some(skill => skill === wanted || words(skill).includes(words(wanted)));
+}
 function classify(job, profile) {
   const reject = [], unknown = [], signals = [];
   if (job.status === "closed") reject.push("listing-marked-closed");
@@ -64,7 +69,7 @@ function classify(job, profile) {
     else if (!profile.hybridCities.includes(job.city)) reject.push("city-outside-profile");
     else signals.push("local-city-match");
   } else signals.push("remote-mode");
-  const missingSkills = profile.skills.filter(s => !job.skills.includes(s));
+  const missingSkills = profile.skills.filter(s => !hasSkill(job.skills, s));
   if (missingSkills.length) unknown.push("skills-not-evidenced:" + missingSkills.join("|"));
   else signals.push("configured-skills-match");
   if (job.english === "UNKNOWN") unknown.push("english-unspecified");

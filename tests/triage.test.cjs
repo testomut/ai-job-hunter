@@ -44,6 +44,17 @@ test("hard mismatch wins over unknown; missing stack evidence goes to review",()
   assert.equal(r.rows[0].decision,"rejected");
   assert.equal(r.rows[1].decision,"review");
 });
+test("common QA and SDET title variants stay in scope; unrelated engineering titles do not",()=>{
+  const decide=title=>triage([{...listings[0],title}],profile).rows[0].decision;
+  for (const title of ["Software Engineer in Test","Senior Test Automation Engineer","Quality Assurance Engineer","QA Engineer","SDET"]) assert.equal(decide(title),"fit",title);
+  for (const title of ["Software Engineer","Automation Engineer","Marketing Designer"]) assert.equal(decide(title),"rejected",title);
+});
+test("skills match as whole words inside longer listed skills",()=>{
+  const decide=(skills,wanted)=>triage([{...listings[0],skills}],{...profile,skills:wanted}).rows[0].decision;
+  assert.equal(decide(["Playwright","TypeScript","REST API"],["playwright","typescript","api"]),"fit");
+  assert.equal(decide(["JavaScript"],["java"]),"review");
+  assert.equal(decide(["C++"],["c"]),"review");
+});
 test("prior keys provide explicit rerun dedup for a preview",()=>{
   const first=triage(listings,profile);
   const second=triage(listings,profile,first.nextKeys);

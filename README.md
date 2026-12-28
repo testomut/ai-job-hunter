@@ -1,5 +1,7 @@
 # AI Job Hunter
 
+[![Tests](https://github.com/testomut/ai-job-hunter/actions/workflows/test.yml/badge.svg)](https://github.com/testomut/ai-job-hunter/actions/workflows/test.yml)
+
 A small, runnable **AI engineering portfolio prototype** for job-listing triage. It turns structured listings into an explainable shortlist and human-review queue. An optional LLM can suggest clarification questions; deterministic rules own the final triage status. This is a new AI-assisted personal prototype, not an employment-history or production deployment claim.
 
 
@@ -51,7 +53,7 @@ node src/cli.cjs --input fixtures/listings.json --profile fixtures/profile.json 
 
 A listing must have string `source`, `company`, `title`, and an HTTP(S) `url` without authentication. Optional fields: `requisitionId`, `countries` (array of two-letter country codes, e.g. GB), `mode` (remote/hybrid/onsite/unknown), `city`, `skills` (array of strings), `english` (A1–C2, NOT-REQUIRED, UNKNOWN), `status` (active/closed/unknown), `description`. The words "active" and "closed" are supplied by the structured source: this demo does not confirm them.
 
-The profile contains `roleKeywords`, `countries`, `hybridCities`, `skills`, and `englishLevel`. Required configured skills absent from a listing produce a review flag, not a speculative rejection. Explicit hard mismatches produce a rejection. Country codes describe the job's eligible work locations rather than candidate nationality. The sample hybrid-city rule is intentionally simple; the user must verify commuting feasibility, work authorization, and employer requirements.
+The profile contains `roleKeywords`, `countries`, `hybridCities`, `skills`, and `englishLevel`. A configured skill also matches as a whole word inside a longer listed skill, so `API` is evidenced by `REST API`, but `Java` is not evidenced by `JavaScript`. Required configured skills absent from a listing produce a review flag, not a speculative rejection. Explicit hard mismatches produce a rejection. Country codes describe the job's eligible work locations rather than candidate nationality. The sample hybrid-city rule is intentionally simple; the user must verify commuting feasibility, work authorization, and employer requirements.
 
 Identity is a normalized company plus requisition ID where consistently supplied, otherwise a canonical URL with known tracking parameters/hash removed. Business-significant query parameters stay intact. Cross-page duplicates without a consistent requisition ID or matching URL need human resolution. SQLite uses a primary key and a transaction, with `BEGIN IMMEDIATE` serializing local writers. This is ingestion deduplication, not exactly-once employment processing. It retains the first observed listing/status; a new source revision or changed profile requires a fresh ledger (e.g. pass another database file). There is no live job refresh, auto-application, or scraping.
 
@@ -121,17 +123,18 @@ Tests cover an injected fake provider, valid/invalid JSON and transport restrict
 
 ## Test evidence
 
-Implemented 12 automated tests, locally passing on Node v24.24.0:
+Implemented 14 automated tests:
 - exact fixture branch counts, key normalization and cross-source duplicate handling
 - canonical URLs, malformed input, profile validation and missing evidence handling
 - hard mismatch vs unknown evidence
+- common QA/SDET title variants and whole-word skill matching
 - prior-key replay and separate-process durable SQLite rerun
 - CSV/HTML escaping
 - n8n Code-node local execution parity
 - MCP initialize/list/call over local stdio
 - mocked AI adapter request/response plus failure validation
 
-GitHub Actions workflow runs the generator and test suite on push or pull request. CI itself has not been run on GitHub because this project has not been published.
+GitHub Actions runs the generator and test suite on every push and pull request.
 
 ## Project structure
 
