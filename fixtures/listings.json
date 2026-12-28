@@ -1,0 +1,12 @@
+[
+  {"source":"sample-board","company":"Northstar Lab (fictional)","title":"QA Automation Engineer","requisitionId":"NX-100","url":"https://northstar.example/jobs/nx-100?utm_source=sample","countries":["GB","IE"],"mode":"remote","skills":["Playwright","TypeScript","API"],"english":"B2","status":"active","description":"Automate frontend and REST API flows."},
+  {"source":"sample-ats","company":"Northstar Lab (fictional)","title":"QA Automation Engineer","requisitionId":"nx-100","url":"https://northstar.example/jobs/nx-100","countries":["GB","IE"],"mode":"remote","skills":["Playwright","TypeScript","API"],"english":"B2","status":"active"},
+  {"source":"sample-board","company":"Birchworks (fictional)","title":"SDET","url":"https://birchworks.example/jobs/2?utm_campaign=weekly","countries":["IE"],"mode":"hybrid","city":"Dublin","skills":["Playwright","TypeScript","API"],"english":"B1","status":"active"},
+  {"source":"sample-board","company":"Harborlink (fictional)","title":"Quality Engineer","url":"https://harborlink.example/jobs/3","countries":["CA"],"mode":"remote","skills":["Playwright","TypeScript","API"],"english":"B2","status":"active"},
+  {"source":"sample-board","company":"Skybeam (fictional)","title":"QA Engineer","url":"https://skybeam.example/jobs/4","mode":"remote","skills":["Playwright","TypeScript"],"status":"unknown"},
+  {"source":"sample-board","company":"Paperplane (fictional)","title":"Marketing Designer","url":"https://paperplane.example/jobs/5","countries":["GB"],"mode":"remote","skills":["Figma"],"english":"B2","status":"active"},
+  {"source":"sample-board","company":"Willow Systems (fictional)","title":"Test Engineer","url":"https://willow.example/jobs/6","countries":["GB"],"mode":"remote","skills":["Java"],"english":"C1","status":"active"},
+  {"source":"sample-ats","company":"Birchworks (fictional)","title":"SDET","url":"https://birchworks.example/jobs/2","countries":["IE"],"mode":"hybrid","city":"Dublin","skills":["Playwright","TypeScript","API"],"english":"B1","status":"active"},
+  {"source":"sample-board","company":"Malformed entry","title":"","url":"not-a-link"},
+  {"source":"sample-board","company":"Elmhouse (fictional)","title":"QA Engineer","url":"https://elmhouse.example/jobs/7","countries":["GB"],"mode":"remote","skills":["Playwright","TypeScript","API"],"status":"active"}
+]

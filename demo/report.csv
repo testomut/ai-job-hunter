@@ -1,0 +1,11 @@
+decision,company,title,source,url,reasons
+"fit","Northstar Lab (fictional)","QA Automation Engineer","sample-board","https://northstar.example/jobs/nx-100",""
+"duplicate","Northstar Lab (fictional)","QA Automation Engineer","sample-ats","https://northstar.example/jobs/nx-100","already-seen-stable-key"
+"fit","Birchworks (fictional)","SDET","sample-board","https://birchworks.example/jobs/2",""
+"rejected","Harborlink (fictional)","Quality Engineer","sample-board","https://harborlink.example/jobs/3","eligible-countries-outside-profile"
+"review","Skybeam (fictional)","QA Engineer","sample-board","https://skybeam.example/jobs/4","status-unconfirmed; eligible-countries-unspecified; skills-not-evidenced:api; english-unspecified"
+"rejected","Paperplane (fictional)","Marketing Designer","sample-board","https://paperplane.example/jobs/5","role-not-in-scope; skills-not-evidenced:api|playwright|typescript"
+"rejected","Willow Systems (fictional)","Test Engineer","sample-board","https://willow.example/jobs/6","english-requirement-above-profile; skills-not-evidenced:api|playwright|typescript"
+"duplicate","Birchworks (fictional)","SDET","sample-ats","https://birchworks.example/jobs/2","already-seen-stable-key"
+"invalid","","","","","title is required"
+"review","Elmhouse (fictional)","QA Engineer","sample-board","https://elmhouse.example/jobs/7","english-unspecified"

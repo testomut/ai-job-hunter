@@ -1,0 +1,72 @@
+{
+  "id": "jobHunterDemo01",
+  "name": "AI Job Hunter — synthetic preview",
+  "active": false,
+  "nodes": [
+    {
+      "id": "d9b40a0a-5e10-45bb-ae67-b0b69d6af117",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b9604d32-adf8-45d7-87f2-4cffc9c1e770",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\"listings\":[{\"source\":\"sample-board\",\"company\":\"Northstar Lab (fictional)\",\"title\":\"QA Automation Engineer\",\"requisitionId\":\"NX-100\",\"url\":\"https://northstar.example/jobs/nx-100?utm_source=sample\",\"countries\":[\"GB\",\"IE\"],\"mode\":\"remote\",\"skills\":[\"Playwright\",\"TypeScript\",\"API\"],\"english\":\"B2\",\"status\":\"active\",\"description\":\"Automate frontend and REST API flows.\"},{\"source\":\"sample-ats\",\"company\":\"Northstar Lab (fictional)\",\"title\":\"QA Automation Engineer\",\"requisitionId\":\"nx-100\",\"url\":\"https://northstar.example/jobs/nx-100\",\"countries\":[\"GB\",\"IE\"],\"mode\":\"remote\",\"skills\":[\"Playwright\",\"TypeScript\",\"API\"],\"english\":\"B2\",\"status\":\"active\"},{\"source\":\"sample-board\",\"company\":\"Birchworks (fictional)\",\"title\":\"SDET\",\"url\":\"https://birchworks.example/jobs/2?utm_campaign=weekly\",\"countries\":[\"IE\"],\"mode\":\"hybrid\",\"city\":\"Dublin\",\"skills\":[\"Playwright\",\"TypeScript\",\"API\"],\"english\":\"B1\",\"status\":\"active\"},{\"source\":\"sample-board\",\"company\":\"Harborlink (fictional)\",\"title\":\"Quality Engineer\",\"url\":\"https://harborlink.example/jobs/3\",\"countries\":[\"CA\"],\"mode\":\"remote\",\"skills\":[\"Playwright\",\"TypeScript\",\"API\"],\"english\":\"B2\",\"status\":\"active\"},{\"source\":\"sample-board\",\"company\":\"Skybeam (fictional)\",\"title\":\"QA Engineer\",\"url\":\"https://skybeam.example/jobs/4\",\"mode\":\"remote\",\"skills\":[\"Playwright\",\"TypeScript\"],\"status\":\"unknown\"},{\"source\":\"sample-board\",\"company\":\"Paperplane (fictional)\",\"title\":\"Marketing Designer\",\"url\":\"https://paperplane.example/jobs/5\",\"countries\":[\"GB\"],\"mode\":\"remote\",\"skills\":[\"Figma\"],\"english\":\"B2\",\"status\":\"active\"},{\"source\":\"sample-board\",\"company\":\"Willow Systems (fictional)\",\"title\":\"Test Engineer\",\"url\":\"https://willow.example/jobs/6\",\"countries\":[\"GB\"],\"mode\":\"remote\",\"skills\":[\"Java\"],\"english\":\"C1\",\"status\":\"active\"},{\"source\":\"sample-ats\",\"company\":\"Birchworks (fictional)\",\"title\":\"SDET\",\"url\":\"https://birchworks.example/jobs/2\",\"countries\":[\"IE\"],\"mode\":\"hybrid\",\"city\":\"Dublin\",\"skills\":[\"Playwright\",\"TypeScript\",\"API\"],\"english\":\"B1\",\"status\":\"active\"},{\"source\":\"sample-board\",\"company\":\"Malformed entry\",\"title\":\"\",\"url\":\"not-a-link\"},{\"source\":\"sample-board\",\"company\":\"Elmhouse (fictional)\",\"title\":\"QA Engineer\",\"url\":\"https://elmhouse.example/jobs/7\",\"countries\":[\"GB\"],\"mode\":\"remote\",\"skills\":[\"Playwright\",\"TypeScript\",\"API\"],\"status\":\"active\"}],\"profile\":{\"roleKeywords\":[\"qa\",\"sdet\",\"quality engineer\",\"test engineer\"],\"countries\":[\"GB\",\"IE\"],\"hybridCities\":[\"Dublin\",\"Manchester\"],\"skills\":[\"playwright\",\"typescript\",\"api\"],\"englishLevel\":\"B2\"},\"priorKeys\":[]}}];"
+      }
+    },
+    {
+      "id": "b48eba3a-98eb-4bc8-9034-dbb8c52cb033",
+      "name": "Triage preview",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const URL = typeof globalThis.URL === \"function\" ? globalThis.URL : require(\"url\").URL;\n// Pure, deterministic core shared by CLI, n8n and MCP.\nconst LEVELS = [\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"];\nconst clean = value => String(value ?? \"\").normalize(\"NFKC\").trim().replace(/\\s+/gu, \" \");\nconst lower = value => clean(value).toLowerCase();\nconst list = value => [...new Set(value.map(lower).filter(Boolean))].sort();\n\nfunction validateProfile(raw) {\n  if (!raw || typeof raw !== \"object\" || Array.isArray(raw)) throw new Error(\"profile must be an object\");\n  for (const name of [\"roleKeywords\", \"countries\", \"hybridCities\", \"skills\"]) {\n    if (!Array.isArray(raw[name]) || raw[name].some(v => typeof v !== \"string\" || !clean(v))) throw new Error(\"profile.\" + name + \" must be an array of non-empty strings\");\n  }\n  if (!raw.roleKeywords.length || !raw.countries.length) throw new Error(\"profile needs roleKeywords and countries\");\n  if (raw.countries.some(v => !/^[A-Za-z]{2}$/.test(clean(v)))) throw new Error(\"profile.countries must use ISO-like two-letter codes\");\n  if (!LEVELS.includes(clean(raw.englishLevel).toUpperCase())) throw new Error(\"profile.englishLevel must be A1-C2\");\n  return {roleKeywords:list(raw.roleKeywords), countries:list(raw.countries), hybridCities:list(raw.hybridCities), skills:list(raw.skills), englishLevel:clean(raw.englishLevel).toUpperCase()};\n}\nfunction canonicalUrl(value) {\n  const u = new URL(value);\n  if (![\"http:\",\"https:\"].includes(u.protocol) || u.username || u.password) throw new Error(\"expected http(s) URL without authentication\");\n  u.hash = \"\";\n  for (const k of [...u.searchParams.keys()]) if (/^utm_/i.test(k) || [\"fbclid\",\"gclid\",\"mc_cid\",\"mc_eid\"].includes(k.toLowerCase())) u.searchParams.delete(k);\n  u.searchParams.sort();\n  u.pathname = u.pathname.replace(/\\/+$/, \"\") || \"/\";\n  return u.toString();\n}\nfunction normalize(raw) {\n  if (!raw || typeof raw !== \"object\" || Array.isArray(raw)) throw new Error(\"listing must be an object\");\n  for (const name of [\"source\",\"company\",\"title\",\"url\"]) if (typeof raw[name] !== \"string\" || !clean(raw[name])) throw new Error(name + \" is required\");\n  for (const name of [\"countries\",\"skills\"]) if (raw[name] !== undefined && (!Array.isArray(raw[name]) || raw[name].some(v => typeof v !== \"string\" || !clean(v)))) throw new Error(name + \" must be an array of non-empty strings\");\n  if (raw.countries?.some(v => !/^[A-Za-z]{2}$/.test(clean(v)))) throw new Error(\"countries must use two-letter codes\");\n  for (const name of [\"requisitionId\",\"city\",\"description\",\"mode\",\"english\",\"status\"]) if (raw[name] !== undefined && typeof raw[name] !== \"string\") throw new Error(name + \" must be a string\");\n  const mode = lower(raw.mode) || \"unknown\";\n  const status = lower(raw.status) || \"unknown\";\n  const english = clean(raw.english).toUpperCase() || \"UNKNOWN\";\n  if (![\"remote\",\"hybrid\",\"onsite\",\"unknown\"].includes(mode)) throw new Error(\"invalid mode\");\n  if (![\"active\",\"closed\",\"unknown\"].includes(status)) throw new Error(\"invalid status\");\n  if (![...LEVELS,\"NOT-REQUIRED\",\"UNKNOWN\"].includes(english)) throw new Error(\"invalid english level\");\n  let url;\n  try { url = canonicalUrl(raw.url); } catch { throw new Error(\"url is not a valid unauthenticated http(s) URL\"); }\n  const company = clean(raw.company), requisitionId=lower(raw.requisitionId);\n  // Stable composite identity for a consistently supplied employer requisition ID,\n  // otherwise canonical URL. Never fuzzy-merge names or titles across companies.\n  const key = requisitionId ? JSON.stringify([\"req\",lower(company),requisitionId]) : JSON.stringify([\"url\",url]);\n  return {key, source:clean(raw.source), company, title:clean(raw.title), requisitionId, url,\n    countries:list(raw.countries || []), mode, city:lower(raw.city), skills:list(raw.skills || []),\n    english, status, description:clean(raw.description).slice(0,4000)};\n}\nfunction containsKeyword(title, keyword) {\n  const esc = keyword.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n  return new RegExp(\"(^|[^a-z0-9])\" + esc + \"($|[^a-z0-9])\", \"i\").test(title);\n}\nfunction classify(job, profile) {\n  const reject = [], unknown = [], signals = [];\n  if (job.status === \"closed\") reject.push(\"listing-marked-closed\");\n  else if (job.status !== \"active\") unknown.push(\"status-unconfirmed\");\n  if (!profile.roleKeywords.some(k => containsKeyword(lower(job.title), k))) reject.push(\"role-not-in-scope\");\n  else signals.push(\"role-match\");\n  if (!job.countries.length) unknown.push(\"eligible-countries-unspecified\");\n  else if (!job.countries.some(c => profile.countries.includes(c))) reject.push(\"eligible-countries-outside-profile\");\n  else signals.push(\"eligible-country-match\");\n  if (job.mode === \"unknown\") unknown.push(\"work-mode-unspecified\");\n  else if ([\"hybrid\",\"onsite\"].includes(job.mode)) {\n    if (!job.city) unknown.push(\"local-city-unspecified\");\n    else if (!profile.hybridCities.includes(job.city)) reject.push(\"city-outside-profile\");\n    else signals.push(\"local-city-match\");\n  } else signals.push(\"remote-mode\");\n  const missingSkills = profile.skills.filter(s => !job.skills.includes(s));\n  if (missingSkills.length) unknown.push(\"skills-not-evidenced:\" + missingSkills.join(\"|\"));\n  else signals.push(\"configured-skills-match\");\n  if (job.english === \"UNKNOWN\") unknown.push(\"english-unspecified\");\n  else if (job.english !== \"NOT-REQUIRED\" && LEVELS.indexOf(job.english) > LEVELS.indexOf(profile.englishLevel)) reject.push(\"english-requirement-above-profile\");\n  else signals.push(\"english-compatible\");\n  const decision = reject.length ? \"rejected\" : unknown.length ? \"review\" : \"fit\";\n  return {...job,decision,reasons:[...reject,...unknown],signals};\n}\nfunction triage(raw, profileRaw, priorKeys = []) {\n  if (!Array.isArray(raw)) throw new Error(\"listings must be an array\");\n  if (raw.length > 10000) throw new Error(\"batch exceeds 10,000 listings\");\n  const profile = validateProfile(profileRaw), seen = new Set(priorKeys), rows = [];\n  for (const [index, item] of raw.entries()) {\n    let normalized;\n    try { normalized=normalize(item); }\n    catch (error) { rows.push({index,decision:\"invalid\",reasons:[error.message]}); continue; }\n    if (seen.has(normalized.key)) { rows.push({index,key:normalized.key,company:normalized.company,title:normalized.title,url:normalized.url,source:normalized.source,decision:\"duplicate\",reasons:[\"already-seen-stable-key\"]}); continue; }\n    seen.add(normalized.key);\n    rows.push({index,...classify(normalized,profile)});\n  }\n  const counts = {fit:0,review:0,rejected:0,duplicate:0,invalid:0};\n  for (const row of rows) counts[row.decision]++;\n  return {counts,rows,reviewQueue:rows.filter(r=>[\"fit\",\"review\"].includes(r.decision)),nextKeys:[...seen].sort()};\n}\nconst batch=$input.first().json;\nreturn [{json:triage(batch.listings,batch.profile,batch.priorKeys||[])}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Triage preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

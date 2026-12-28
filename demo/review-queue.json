@@ -1,0 +1,127 @@
+[
+  {
+    "index": 0,
+    "key": "[\"req\",\"northstar lab (fictional)\",\"nx-100\"]",
+    "source": "sample-board",
+    "company": "Northstar Lab (fictional)",
+    "title": "QA Automation Engineer",
+    "requisitionId": "nx-100",
+    "url": "https://northstar.example/jobs/nx-100",
+    "countries": [
+      "gb",
+      "ie"
+    ],
+    "mode": "remote",
+    "city": "",
+    "skills": [
+      "api",
+      "playwright",
+      "typescript"
+    ],
+    "english": "B2",
+    "status": "active",
+    "description": "Automate frontend and REST API flows.",
+    "decision": "fit",
+    "reasons": [],
+    "signals": [
+      "role-match",
+      "eligible-country-match",
+      "remote-mode",
+      "configured-skills-match",
+      "english-compatible"
+    ]
+  },
+  {
+    "index": 2,
+    "key": "[\"url\",\"https://birchworks.example/jobs/2\"]",
+    "source": "sample-board",
+    "company": "Birchworks (fictional)",
+    "title": "SDET",
+    "requisitionId": "",
+    "url": "https://birchworks.example/jobs/2",
+    "countries": [
+      "ie"
+    ],
+    "mode": "hybrid",
+    "city": "dublin",
+    "skills": [
+      "api",
+      "playwright",
+      "typescript"
+    ],
+    "english": "B1",
+    "status": "active",
+    "description": "",
+    "decision": "fit",
+    "reasons": [],
+    "signals": [
+      "role-match",
+      "eligible-country-match",
+      "local-city-match",
+      "configured-skills-match",
+      "english-compatible"
+    ]
+  },
+  {
+    "index": 9,
+    "key": "[\"url\",\"https://elmhouse.example/jobs/7\"]",
+    "source": "sample-board",
+    "company": "Elmhouse (fictional)",
+    "title": "QA Engineer",
+    "requisitionId": "",
+    "url": "https://elmhouse.example/jobs/7",
+    "countries": [
+      "gb"
+    ],
+    "mode": "remote",
+    "city": "",
+    "skills": [
+      "api",
+      "playwright",
+      "typescript"
+    ],
+    "english": "UNKNOWN",
+    "status": "active",
+    "description": "",
+    "decision": "review",
+    "reasons": [
+      "english-unspecified"
+    ],
+    "signals": [
+      "role-match",
+      "eligible-country-match",
+      "remote-mode",
+      "configured-skills-match"
+    ]
+  },
+  {
+    "index": 4,
+    "key": "[\"url\",\"https://skybeam.example/jobs/4\"]",
+    "source": "sample-board",
+    "company": "Skybeam (fictional)",
+    "title": "QA Engineer",
+    "requisitionId": "",
+    "url": "https://skybeam.example/jobs/4",
+    "countries": [],
+    "mode": "remote",
+    "city": "",
+    "skills": [
+      "playwright",
+      "typescript"
+    ],
+    "english": "UNKNOWN",
+    "status": "unknown",
+    "description": "",
+    "decision": "review",
+    "reasons": [
+      "status-unconfirmed",
+      "eligible-countries-unspecified",
+      "skills-not-evidenced:api",
+      "english-unspecified"
+    ],
+    "signals": [
+      "role-match",
+      "remote-mode"
+    ]
+  }
+]
